@@ -1,7 +1,7 @@
 # Copyright (C) 2026 AERA Recovery Project contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-AERA_MAINTAINER := kotler-m1
+AERA_MAINTAINER := Kotler
 
 # Logical UI metrics for Lava Play Ultra 5G (lxx521)
 AERA_SCREEN_H := 2400
