@@ -1,0 +1,33 @@
+on post-fs-data
+    mkdir /tmp/recovery 0775 root root
+    mkdir /tmp/recovery/sockets 0775 root root
+    mkdir /data/misc/wifi 0770 wifi wifi
+    mkdir /data/misc/wpa_supplicant 0770 wifi wifi
+
+service conninfra_loader_rec /vendor/bin/conninfra_loader
+    class core
+    user root
+    group root system
+    oneshot
+    disabled
+    seclabel u:r:recovery:s0
+
+service wpa_supplicant /system/bin/wpa_supplicant \
+    -Dnl80211 -iwlan0 -O/tmp/recovery/sockets \
+    -c/system/etc/wifi/wpa_supplicant.conf -e/data/misc/wifi/entropy.bin
+    class main
+    user root
+    group root wifi inet
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+on property:aera.wifi.enable=1
+    exec - root root -- /system/bin/sh -c "for m in connadp connfem conninfra wmt_chrdev_wifi_connac2 cfg80211 wlan_drv_gen4m_6878; do [ -f /vendor/lib/modules/\${m}.ko ] && insmod /vendor/lib/modules/\${m}.ko || true; done"
+    wait /dev/wmtWifi 5
+    write /dev/wmtWifi 1
+    start wpa_supplicant
+
+on property:aera.wifi.enable=0
+    stop wpa_supplicant
+    write /dev/wmtWifi 0
